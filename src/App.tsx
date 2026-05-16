@@ -1,5 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
+import { AuthGuard } from '@/components/layout/AuthGuard'
+import { LoginPage } from '@/pages/LoginPage'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { NewWorkspacePage } from '@/pages/NewWorkspacePage'
 import { WorkspacePage } from '@/pages/WorkspacePage'
@@ -12,7 +14,14 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route element={<AppShell />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route
+          element={
+            <AuthGuard>
+              <AppShell />
+            </AuthGuard>
+          }
+        >
           <Route path="/" element={<DashboardPage />} />
           <Route path="/workspace/new" element={<NewWorkspacePage />} />
           <Route path="/workspace/:id" element={<WorkspacePage />} />

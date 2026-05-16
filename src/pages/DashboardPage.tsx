@@ -1,69 +1,18 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Plus } from 'lucide-react'
+import { Plus, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ResourceBar } from '@/components/workspace/ResourceBar'
 import { WorkspaceCard } from '@/components/workspace/WorkspaceCard'
+import { useWorkspaces } from '@/hooks/useWorkspaces'
 import { PRESETS } from '@/constants/presets'
-import type { Workspace } from '@/types'
-
-const MOCK_WORKSPACES: Workspace[] = [
-  {
-    id: 'ws-001',
-    userId: 'user-1',
-    name: 'My SaaS Project',
-    presetId: 'nextjs-saas',
-    harnessId: 'h-frontend',
-    skillIds: ['s-review', 's-debug'],
-    mcpServerIds: [],
-    uiMode: 'terminal',
-    status: 'running',
-    createdAt: '2026-05-10T10:00:00Z',
-    updatedAt: '2026-05-16T08:30:00Z',
-  },
-  {
-    id: 'ws-002',
-    userId: 'user-1',
-    name: 'API Server',
-    presetId: 'fastapi',
-    harnessId: 'h-backend',
-    skillIds: ['s-test'],
-    mcpServerIds: [],
-    uiMode: 'terminal',
-    status: 'idle',
-    createdAt: '2026-05-12T14:00:00Z',
-    updatedAt: '2026-05-15T22:00:00Z',
-  },
-  {
-    id: 'ws-003',
-    userId: 'user-1',
-    name: 'CLI Tool Experiment',
-    presetId: 'rust-cli',
-    harnessId: 'h-general',
-    skillIds: [],
-    mcpServerIds: [],
-    uiMode: 'terminal',
-    status: 'stopped',
-    createdAt: '2026-05-08T09:00:00Z',
-    updatedAt: '2026-05-14T18:00:00Z',
-  },
-]
 
 const PRESET_MAP = Object.fromEntries(PRESETS.map((p) => [p.id, p.name]))
 
 export function DashboardPage() {
   const navigate = useNavigate()
-  const [workspaces, setWorkspaces] = useState<Workspace[]>(MOCK_WORKSPACES)
+  const { workspaces, loading, error, remove, refetch } = useWorkspaces()
 
   const activeCount = workspaces.filter((w) => w.status === 'running').length
-
-  const handleResume = (id: string) => {
-    navigate(`/workspace/${id}`)
-  }
-
-  const handleDelete = (id: string) => {
-    setWorkspaces((prev) => prev.filter((w) => w.id !== id))
-  }
 
   return (
     <div className="p-6 space-y-6">
@@ -74,21 +23,38 @@ export function DashboardPage() {
             워크스페이스를 선택하거나 새로 만드세요.
           </p>
         </div>
-        <Button onClick={() => navigate('/workspace/new')} className="gap-2">
-          <Plus size={16} />
-          새 워크스페이스
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={refetch} disabled={loading}>
+            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+          </Button>
+          <Button onClick={() => navigate('/workspace/new')} className="gap-2">
+            <Plus size={16} />
+            새 워크스페이스
+          </Button>
+        </div>
       </div>
 
       <ResourceBar
         activeCount={activeCount}
         maxCount={3}
-        cpu={24}
-        ram={38}
+        cpu={0}
+        ram={0}
         gpu={0}
       />
 
-      {workspaces.length === 0 ? (
+      {error && (
+        <div className="rounded-md border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          {error}
+        </div>
+      )}
+
+      {loading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="rounded-lg border border-border h-36 animate-pulse bg-muted/40" />
+          ))}
+        </div>
+      ) : workspaces.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border p-16 text-center">
           <p className="text-muted-foreground text-sm mb-4">워크스페이스가 없습니다.</p>
           <Button onClick={() => navigate('/workspace/new')} variant="outline" className="gap-2">
@@ -103,8 +69,8 @@ export function DashboardPage() {
               key={ws.id}
               workspace={ws}
               presetName={PRESET_MAP[ws.presetId] ?? ws.presetId}
-              onResume={handleResume}
-              onDelete={handleDelete}
+              onResume={(id) => navigate(`/workspace/${id}`)}
+              onDelete={remove}
             />
           ))}
         </div>

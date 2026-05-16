@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   Package,
@@ -8,9 +8,11 @@ import {
   Terminal,
   Sun,
   Moon,
+  LogOut,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTheme } from '@/hooks/useTheme'
+import { useAuth } from '@/hooks/useAuth'
 
 interface NavItem {
   to: string
@@ -28,6 +30,13 @@ const NAV_ITEMS: NavItem[] = [
 
 export function Sidebar() {
   const { theme, toggle } = useTheme()
+  const { user, signOut } = useAuth()
+  const navigate = useNavigate()
+
+  const handleSignOut = async () => {
+    await signOut()
+    navigate('/login')
+  }
 
   return (
     <aside className="fixed left-0 top-0 h-screen w-[var(--sidebar-width)] border-r border-border bg-background flex flex-col z-30">
@@ -58,14 +67,25 @@ export function Sidebar() {
         ))}
       </nav>
 
-      <div className="px-3 py-3 border-t border-border space-y-2">
+      <div className="px-3 py-3 border-t border-border space-y-1">
+        {user && (
+          <p className="text-xs text-muted-foreground px-3 truncate" title={user.email}>
+            {user.email}
+          </p>
+        )}
         <button
           onClick={toggle}
           className="flex items-center gap-3 w-full px-3 py-2 rounded-md text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
-          aria-label="다크모드 전환"
         >
           {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
           <span>{theme === 'dark' ? '라이트 모드' : '다크 모드'}</span>
+        </button>
+        <button
+          onClick={handleSignOut}
+          className="flex items-center gap-3 w-full px-3 py-2 rounded-md text-sm text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+        >
+          <LogOut size={18} />
+          <span>로그아웃</span>
         </button>
         <p className="text-xs text-muted-foreground px-3">v0.1.0-alpha</p>
       </div>
