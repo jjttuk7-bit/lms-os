@@ -1,0 +1,55 @@
+import type { HookEntry } from '@/types'
+
+export const DEFAULT_HOOKS: HookEntry[] = [
+  {
+    id: 'hp-001',
+    name: 'Auto Lint (ESLint)',
+    event: 'PostToolUse',
+    matcher: 'Edit|Write',
+    command: 'npx eslint --fix $FILE 2>&1 | tail -5',
+    isEnabled: false,
+    isPreset: true,
+  },
+  {
+    id: 'hp-002',
+    name: 'Auto Format (Prettier)',
+    event: 'PostToolUse',
+    matcher: 'Edit|Write',
+    command: 'npx prettier --write $FILE 2>&1',
+    isEnabled: false,
+    isPreset: true,
+  },
+  {
+    id: 'hp-003',
+    name: 'Auto Format (Python · Black + isort)',
+    event: 'PostToolUse',
+    matcher: 'Edit|Write',
+    command: 'black $FILE && isort $FILE 2>&1',
+    isEnabled: false,
+    isPreset: true,
+  },
+  {
+    id: 'hp-004',
+    name: 'Test on Stop (npm)',
+    event: 'Stop',
+    command: 'npm run test -- --passWithNoTests 2>&1 | tail -15',
+    isEnabled: false,
+    isPreset: true,
+  },
+  {
+    id: 'hp-005',
+    name: 'Build Check (tsc)',
+    event: 'Stop',
+    command: 'npx tsc --noEmit 2>&1 | head -20',
+    isEnabled: false,
+    isPreset: true,
+  },
+  {
+    id: 'hp-006',
+    name: 'Security Scan (gitleaks)',
+    event: 'Stop',
+    command: 'gitleaks detect --source . --no-git 2>&1 | tail -10',
+    isEnabled: false,
+    isPreset: true,
+  },
+]
